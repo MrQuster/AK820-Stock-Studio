@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+umask 077
+package=ak820-stock-studio-0.3.1-1-x86_64.pkg.tar.zst
+version=0.3.1-1
+digest=@SHA@
+url="https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.1/$package"
+fail() { printf '%s\n' "ak820-stock-studio: $*" >&2; exit 1; }
+[ -r /etc/arch-release ] || fail 'Arch Linux is required'
+[ "$(uname -m)" = x86_64 ] || fail 'x86_64 is required'
+[ "$(id -u)" != 0 ] || fail 'Run as your normal user, not through sudo'
+for cmd in curl sha256sum pacman mktemp sudo; do
+    command -v "$cmd" >/dev/null 2>&1 || fail "$cmd is required"
+done
+work=$(mktemp -d "${TMPDIR:-/tmp}/ak820-stock.XXXXXXXX") || fail 'mktemp failed'
+archive="$work/$package"
+cleanup() { rm -f -- "$archive"; rmdir -- "$work"; }
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' --tlsv1.2 --retry 2 --max-time 180 --output "$archive" "$url"
+printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --strict --status || fail 'Package SHA-256 mismatch; nothing installed'
+[ "$(pacman -Qp -- "$archive")" = "ak820-stock-studio $version" ] || fail 'Unexpected package identity'
+printf '%s\n' 'Package verified; pacman will request installation approval.'
+sudo pacman -U -- "$archive"
+printf '%s\n' 'Installed AK820 Stock Studio. Launch ak820-stock-studio as your normal user.'

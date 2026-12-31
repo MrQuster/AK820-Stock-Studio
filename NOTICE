@@ -1,0 +1,12 @@
+AK820 Stock Studio, GPL-2.0-or-later.
+Derived from AK820 Studio 0.2.0 (GPL-2.0-or-later), including visual
+language, icon and passive descriptor handling. The LICENSE is included.
+Combined application remains under GPL-2.0-or-later. Upstream MIT notices
+are retained in evidence/igor-LICENSE.txt and evidence/deddroid-MIT.txt.
+Protocol references:
+ https://github.com/deddroid/ak820-rs/tree/649b8bcfe990a66b0f568cb969bd088cd92e7702
+ https://github.com/igordev96/AJAZZ-AK820-Pro-Driver/tree/1894021c525c512e1b4dc9035b432728a3bedad3
+See evidence/STOCK-EVIDENCE.md for additional pinned source links.
+No vendor program, private capture, firmware image, or private device
+fingerprint is distributed. Runtime diagnostic hashes are generated locally.
+Not an official product from AJAZZ.

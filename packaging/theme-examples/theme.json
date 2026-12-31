@@ -1,0 +1,10 @@
+{
+  "master": false,
+  "theme": false,
+  "profiles_enabled": false,
+  "music_rgb": false,
+  "profiles": [
+    {"name": "Терминал", "app": "kitty", "accent": "#72d4e9"},
+    {"name": "Редактор", "app": "code", "accent": "#98aeff"}
+  ]
+}

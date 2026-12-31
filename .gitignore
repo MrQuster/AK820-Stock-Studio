@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pkg/
+src/
+dist/
+*.pkg.tar*
+/original/
+/evidence/igor-protocol.md
+/evidence/deddroid-protocol.md

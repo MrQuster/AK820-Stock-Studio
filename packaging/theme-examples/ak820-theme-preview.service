@@ -1,0 +1,15 @@
+[Unit]
+Description=AK820 Studio host palette and app profile preview (no USB)
+PartOf=graphical-session.target
+ConditionPathExists=%E/ak820-studio-stock/theme.json
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ak820-stock-theme-preview --config %E/ak820-studio-stock/theme.json
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStopSec=2
+Restart=no
+
+[Install]
+WantedBy=graphical-session.target

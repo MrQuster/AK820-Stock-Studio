@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=AK820 Studio
+GenericName=Keyboard companion
+GenericName[ru]=Настройки клавиатуры
+Comment=Local screen, music and theme studio for AJAZZ AK820 Pro
+Comment[ru]=Музыка, темы и предпросмотр экрана AJAZZ AK820 Pro
+Exec=ak820-stock-studio
+Icon=ak820-stock-studio
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=AK820;AJAZZ;keyboard;Hyprland;MPRIS;music;RGB;
+StartupNotify=true

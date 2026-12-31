@@ -1,0 +1,4 @@
+# Optional, NOT installed by the package. Grant only the active local seat.
+# These are different USB ancestors, so match them in two separate rules.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="8009", ATTRS{bcdDevice}=="0114", ATTRS{product}=="AK820", ENV{.AK820_STOCK_MATCH}="1"
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ENV{.AK820_STOCK_MATCH}=="1", ATTRS{bInterfaceNumber}=="03", ATTRS{bInterfaceClass}=="03", TAG+="uaccess"
