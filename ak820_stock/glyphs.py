@@ -27,6 +27,10 @@ def _pix(which,size):
     elif which==4: # two adjustment sliders
         line(3,7.3,8.5,7.3);line(13.7,7.3,21,7.3);circ(11.1,7.3,2.6)
         line(3,16.5,13,16.5);line(18.3,16.5,21,16.5);circ(15.6,16.5,2.6)
+    elif which==6: # refresh / update
+        p.arc(cv((3.2,3.2,20.8,20.8)),start=25,end=185,fill=color,width=round(1.7*scale))
+        p.arc(cv((3.2,3.2,20.8,20.8)),start=205,end=365,fill=color,width=round(1.7*scale))
+        line(3.4,7.3,3.4,13.3,9.1,13.3,w=1.6);line(20.6,16.7,20.6,10.7,14.9,10.7,w=1.6)
     else: # diagnostic signal trace
         circ(12,12,9);line(4,12,8,12,10,8,12.6,16,15.2,10,17.1,12,20,12,w=1.5)
     im=im.resize((size,size),Image.Resampling.LANCZOS)

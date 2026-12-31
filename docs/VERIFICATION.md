@@ -1,4 +1,4 @@
-# Release QA · AK820 Stock Studio 0.3.1-1
+# Release QA · AK820 Stock Studio 0.3.2-1
 
 **Test environment.** Isolated official Arch Linux x86_64 bootstrap dated 2026-12-01, archive verified against Arch’s published SHA-256. Dependencies installed by pacman from official Arch repositories. Pacman 7.1.0/libalpm 16, Python 3.14.10, GTK 3.24.52, Pillow 13.0, system-provided virtual X11 display. No keyboard, receiver, audio monitor, physical GPIO or firmware update tool was made available. No tests made real USB writes.
 
@@ -29,3 +29,9 @@ The installer test exercises success, modified archive, invalid package identity
 
 Recheck the tray protocol test on a private test D-Bus session with an available graphical display:
     PYTHONPATH=. AK820_TRAY_TEST_BUS=private dbus-run-session -- python tests/tray_ui.py
+
+## Update release 0.3.2
+
+The root helper passed 15 adversarial tests covering repository identity, stable upgrade-only versions, exact asset origin/name/size/state, manifest and download SHA-256, duplicate metadata fields, redirects, package architecture, rejected CLI and the non-passwordless polkit policy. Seven unprivileged UI update checks also passed.
+
+A signed-dependency official Arch root first installed 0.3.1, then the actual updater helper was run with an offline mock HTTPS response for the final 0.3.2 package. Its production package verification and real pacman -U transaction successfully updated the installed package; retrying the same version was refused. The graphical polkit agent itself is not available in the container; cancellation/error are tested through mocked child statuses. The GTK test covers checking, active synchronization confirmation, requesting and waiting for RGB cancellation before launching the helper, no exit/re-enable during the transaction, status, success and app-only restart, and failed auth. No physical device was attached. Package manager signature policy is not bypassed by the shipped helper.

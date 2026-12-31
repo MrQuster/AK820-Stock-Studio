@@ -14,6 +14,7 @@ label {color:#f4f1ec;} .sidebar {background:#1a1d23;border-right:1px solid #3236
 .lens {background:#101013;border:3px solid #272a32;border-radius:8px;padding:4px;}
 .rule {background:#343943;min-height:1px;border:0;}
 button,entry,combobox button,spinbutton {color:#f0ede9;background:#292e37;border:1px solid #404650;border-radius:7px;padding:6px 10px;box-shadow:none;text-shadow:none;min-height:20px;}
+progressbar trough {background:#343943;border:1px solid #414650;border-radius:6px;min-height:7px;} progressbar progress {background:#ff9d79;border:0;border-radius:5px;min-height:7px;}
 entry selection {background:#83543e;color:white;} button:hover {background:#353b46;border-color:#555c68;} button:active {background:#41414b;}
 button:focus,entry:focus,switch:focus {outline:2px solid #ffbd9f;outline-offset:-2px;} button:disabled {background:#24272d;color:#8b929d;border-color:#393d45;}
 button.nav {background:transparent;border:1px solid transparent;padding:10px 9px;} button.nav label,button.nav image {color:#c1c6ce;font-weight:600;}

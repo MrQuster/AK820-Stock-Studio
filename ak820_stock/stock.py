@@ -11,7 +11,7 @@ import hashlib, re, threading
 from itertools import islice
 from typing import Iterable
 
-VERSION="0.3.1"
+VERSION="0.3.2"
 VID="0c45"; PID="8009"; BCD="0114"
 ROWS=[
 ("esc",1),("f1",2),("f2",3),("f3",4),("f4",5),("f5",6),("f6",7),("f7",8),("f8",9),("f9",10),("f10",11),("f11",12),("f12",13),("delete",119),

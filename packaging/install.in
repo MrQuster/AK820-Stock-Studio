@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 umask 077
-package=ak820-stock-studio-0.3.1-1-x86_64.pkg.tar.zst
-version=0.3.1-1
+package=ak820-stock-studio-0.3.2-1-x86_64.pkg.tar.zst
+version=0.3.2-1
 digest=@SHA@
-url="https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.1/$package"
+url="https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.2/$package"
 fail() { printf '%s\n' "ak820-stock-studio: $*" >&2; exit 1; }
 [ -r /etc/arch-release ] || fail 'Arch Linux is required'
 [ "$(uname -m)" = x86_64 ] || fail 'x86_64 is required'

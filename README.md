@@ -8,18 +8,20 @@ Native GTK3 companion for Arch Linux / Hyprland and wired AJAZZ AK820 Pro stock 
 
 ## Install on Arch Linux x86_64
 
-```sh
-sh -c 'set -eu; f=$(mktemp); cleanup() { rm -f -- "$f"; }; trap cleanup EXIT; curl --proto "=https" --proto-redir "=https" -fsSL https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.1/install-AK820.sh -o "$f"; printf "%s  %s\n" 6263782de041e2685f52c7424fe25143ad34bf37a578223716664511c2919db8 "$f" | sha256sum --check --strict; sh "$f"'
-```
+    curl -fL --proto '=https' --proto-redir '=https' -o install-AK820.sh https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.2/install-AK820.sh && sh ./install-AK820.sh
 
 The script downloads the exact version and checks SHA-256 and package identity before asking pacman to install. You can inspect the downloaded script or compare its SHA-256 with the release notes first. Run as a normal user. Alternatively download the package, then:
 
-    sudo pacman -U ./ak820-stock-studio-0.3.1-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./ak820-stock-studio-0.3.2-1-x86_64.pkg.tar.zst
 
 Launch AK820 Studio from the application menu or run:
 
     ak820-stock-studio
     ak820-stock-studio --demo  # synthetic metadata, no device
+
+## Updating the application
+
+Open Updates in AK820 Studio, check the latest stable release, then click Install Update. The app stops synchronization, requests the normal system administrator authorization, verifies and installs only the exact newer release package, and offers Restart Studio after installation. The OS does not reboot; firmware is never part of the update. The first migration from versions without this button can use the curl command above. See [update safety](docs/UPDATER.md).
 
 ## Features
 
@@ -29,7 +31,7 @@ Launch AK820 Studio from the application menu or run:
 - Tray: closing the window hides it while the enabled sources run if tray support is available and enabled. Click its icon or launch the same app to restore. Exit stops the app and workers; master off stops synchronization and RGB without exiting. Without a tray, close exits instead. No automatic startup.
 - No changes to device firmware/bootloader, receiver, Bluetooth, system-wide device permissions or input events. The optional narrowly scoped udev example is documentation only, not installed.
 
-See [capabilities](docs/CAPABILITIES.md), [theme integration](docs/THEME.ru.md) and [protocol evidence](evidence/STOCK-EVIDENCE.md). Hardware was not connected for software testing. The standalone optional theme preview service is independent and never started or installed automatically.
+See [capabilities](docs/CAPABILITIES.md), [theme integration](docs/THEME.ru.md) and [protocol evidence](evidence/STOCK-EVIDENCE.md) and [other AK820 models](docs/COMPATIBILITY.md). Hardware was not connected for software testing. The standalone optional theme preview service is independent and never started or installed automatically.
 
 ## Build and remove
 

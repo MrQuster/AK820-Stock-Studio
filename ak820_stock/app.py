@@ -5,13 +5,13 @@ import gi
 gi.require_version("Gtk","3.0")
 from gi.repository import Gtk, Gdk, GdkPixbuf, Gio, GLib, Pango
 from PIL import Image
-from . import stock, media, editor
+from . import stock, media, editor, update, __version__
 from .layout import LAYOUT
 from .style import CSS
 from .glyphs import icon as studio_icon, switch_pixbuf
 from .tray import Tray
 
-PAGES=('Дисплей','Подсветка','Назначения','Профили','Настройки','Диагностика')
+PAGES=('Дисплей','Подсветка','Назначения','Профили','Настройки','Диагностика','Обновления')
 ICONS=('video-display-symbolic','preferences-color-symbolic','input-keyboard-symbolic','folder-symbolic','preferences-system-symbolic','dialog-information-symbolic')
 FEATURES={'music':('Медиаплеер','Название, исполнитель и позиция через MPRIS.'),
 'art':('Обложка','Только локальное изображение от плеера.'),
@@ -76,6 +76,8 @@ class App:
         from . import ak820_music as music,theme
         self.music=music;self.preview_session=music.PreviewSession();self.lrc_key=None;self.theme=theme;self.args=args;self.profiles,self.idx,notice=editor.load()
         self.master=False;self.flags=dict.fromkeys(FEATURES,False);self.page=0;self.mode='music';self.active_key='esc';self.macro_slot=0
+        self.update_state='idle';self.update_release=None;self.update_detail='Проверка запускается только вручную.'
+        self.update_log='';self.update_thread=None;self.update_view=None;self.restart_requested=False
         self.application=application;self.tray=None;self.tray_note=None;self.shutting_down=False;self.query_thread=None
         self.hide_on_close=self.load_window_pref()
         self.closed=False;self.generation=0;self.pending=False;self.last_query=0.;self.next_data=0.;self.last_frame=0.;self.last_palette=0.;self.last_stamp=None;self.dirty=False;self.rgb_ready=False;self.RGB_WAIT_SECONDS=60
@@ -122,6 +124,8 @@ class App:
         if not self.master or not self.flags['theme']:self.accent=None
         if not self.master or not self.flags['audio']:self.brightness=1.
     def set_master(self,value):
+        if value and self.update_state in ('stopping','installing','installed'):
+            self.master_switch.set_active(False);self.notify('Для продолжения синхронизации завершите обновление и перезапустите студию.');return
         self.master=value
         if not value:self.stop_rgb()
         self.toggle_host();self.last_query=0.;self.next_data=0.;self.last_stamp=None
@@ -139,11 +143,11 @@ class App:
             self.state=dict(DEMO) if self.demo and self.master and value else {};self.updated=time.monotonic()
         if k=='stats' and not value:self.values=(None,None,None)
     def goto(self,i):
-        self.page=i;self.preview=None;self.tray_note=None;self.keybuttons={};self.pagecontrols={};self.modebuttons={};self.last_stamp=None;self.last_palette=0.
+        self.page=i;self.preview=None;self.tray_note=None;self.update_view=None;self.keybuttons={};self.pagecontrols={};self.modebuttons={};self.last_stamp=None;self.last_palette=0.
         for c in self.body.get_children():c.destroy()
         for j,b in enumerate(self.nav):toggled(b,j==i)
         self.kicker.set_text(f'AK820 PRO    /    {i+1:02d}');self.update_profile_note();self.sc.get_vadjustment().set_value(0)
-        (self.display,self.keyboard,self.actions,self.profiles_ui,self.settings,self.diag)[i]();self.body.show_all()
+        (self.display,self.keyboard,self.actions,self.profiles_ui,self.settings,self.diag,self.updates)[i]();self.body.show_all()
     def heading(self,t,sub):self.page_title.set_text(t);self.page_sub.set_text(sub)
     def choose(self,title,pattern=None,save=False,name=''):
         d=Gtk.FileChooserDialog(title=title,transient_for=self.win,action=Gtk.FileChooserAction.SAVE if save else Gtk.FileChooserAction.OPEN)
@@ -451,6 +455,95 @@ class App:
         field(p,'Оставлять в фоне при закрытии',sw(self.hide_on_close,self.set_window_pref),'Только пока доступен трей Waybar / KDE. Автозапуск не включается.')
         self.tray_note=put(p,label(self.tray_description(),'micro',True))
         put(p,btn('Полностью выйти',self.request_exit))
+        put(p,btn('Обновления приложения',lambda:self.goto(6)))
+    def updates(self):
+        self.heading('Обновления','Стабильные выпуски AK820 Studio для Arch Linux. Не является обновлением прошивки клавиатуры.')
+        p=panel(self.body,'Версия приложения','ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ')
+        top=put(p,box(8,True));put(top,label('AK820 Stock Studio','section'),True);put(top,label('v'+__version__,'tag'))
+        self.update_status=put(p,label('','section',True));self.update_message=put(p,label('','muted',True));self.update_message.set_max_width_chars(74)
+        self.update_progress=put(p,Gtk.ProgressBar());self.update_progress.set_no_show_all(True)
+        self.update_step=put(p,label('','mono',True));self.update_step.set_max_width_chars(74)
+        actions=put(p,box(7,True))
+        self.check_btn=put(actions,btn('Проверить обновления',self.check_update))
+        self.install_btn=put(actions,btn('Обновить',self.install_update,'cta'))
+        self.restart_btn=put(actions,btn('Перезапустить Studio',self.restart_update,'cta'))
+        self.install_btn.set_no_show_all(True);self.restart_btn.set_no_show_all(True)
+        n=panel(self.body,'Что нового');self.update_notes=put(n,label('','muted',True));self.update_notes.set_max_width_chars(84)
+        self.update_notes.set_selectable(True)
+        p=panel(self.body,'Установка без выбора файла')
+        put(p,label('По кнопке «Обновить» автоматически загружается пакет и проверяются контрольные суммы. Подтвердите системную авторизацию, если появится запрос. Затем перезапустите Studio. Сохранённые профили не удаляются. Прошивка и настройки самой клавиатуры не обновляются.','micro',True))
+        self.update_view=True;self.render_update()
+    def render_update(self):
+        if self.page!=6 or not self.update_view:return
+        st=self.update_state;r=self.update_release
+        titles={'idle':'Проверить стабильный выпуск','checking':'Проверяем GitHub…','current':'Установлена актуальная версия','available':'Доступно обновление','stopping':'Останавливаем синхронизацию…','installing':'Устанавливаем обновление…','installed':'Обновление установлено','error':'Не удалось завершить операцию'}
+        self.update_status.set_text(titles.get(st,st))
+        self.update_message.set_text(self.update_detail)
+        self.update_step.set_text(self.update_log)
+        self.update_notes.set_text(r.notes or 'Описание релиза отсутствует.' if r and not r.current else 'Примечания появятся после проверки новой версии.')
+        busy=st in ('checking','stopping','installing')
+        self.check_btn.set_sensitive(not busy and st!='installed')
+        if busy:self.update_progress.show();self.update_progress.pulse()
+        else:self.update_progress.hide()
+        if st=='available':
+            self.install_btn.set_label('Обновить до '+r.version);self.install_btn.show()
+            self.install_btn.set_sensitive(not self.demo and update.install_available())
+            self.install_btn.set_tooltip_text('Требуется установка пакета AK820 Studio и polkit' if not update.install_available() else 'Загрузка, проверка и установка через системный пакетный менеджер')
+        else:self.install_btn.hide()
+        if st=='installed':self.restart_btn.show()
+        else:self.restart_btn.hide()
+    def update_progress_line(self,line):
+        if not self.closed and self.update_state=='installing':
+            self.update_log=line;self.render_update()
+        return False
+    def check_update(self):
+        if self.shutting_down or self.update_state in ('checking','stopping','installing','installed'):return
+        self.update_state='checking';self.update_detail='GitHub · проверка стабильного релиза';self.update_release=None;self.update_log='';self.render_update()
+        def job():
+            try:r=update.request_metadata(__version__);result=None
+            except Exception as e:r=None;result=str(e)
+            def done():
+                if self.closed or self.shutting_down:return False
+                self.update_release=r
+                if result is not None:self.update_state='error';self.update_detail='Не удалось проверить GitHub: '+result[:240]
+                elif r.current:self.update_state='current';self.update_detail='Установлена версия '+__version__+'. Более новой стабильной версии нет.'
+                else:
+                    self.update_state='available';self.update_detail=f'Версия {r.version} · {r.size/1048576:.1f} МБ'
+                    if not update.install_available():self.update_detail+=' · Установка доступна после пакетной установки Studio с polkit.'
+                self.render_update()
+                return False
+            GLib.idle_add(done)
+        self.update_thread=threading.Thread(target=job,daemon=True);self.update_thread.start()
+    def install_update(self):
+        if self.shutting_down or self.demo or self.update_state!='available' or not self.update_release or not update.install_available():return
+        if self.master or self.rgb_busy():
+            if not self.confirm('Остановить синхронизацию и обновить Studio?','Перед обновлением входы и временная RGB-передача будут выключены. Прошивка не изменится.'):return
+        self.update_state='stopping';self.update_detail='Дожидаемся завершения фоновых операций. Затем может появиться системный запрос авторизации.';self.update_log=''
+        self.stop_rgb();self.master_switch.set_active(False);self.host.set_enabled(False,False,False,False)
+        self.render_update();self.prepare_update()
+    def prepare_update(self):
+        if self.closed or self.shutting_down or self.update_state!='stopping':return False
+        if self.rgb_busy() or (self.query_thread and self.query_thread.is_alive()) or not self.host.audio.quiescent():
+            GLib.timeout_add(75,self.prepare_update);return False
+        version=self.update_release.version;self.update_state='installing';self.update_detail='Если появится системный запрос, подтвердите установку. Программа проверит и установит пакет автоматически.';self.render_update()
+        def job():
+            err=None
+            try:update.install(version,lambda line:GLib.idle_add(self.update_progress_line,line))
+            except Exception as e:err=str(e)
+            def done():
+                if self.closed:return False
+                if err is None:
+                    self.update_state='installed';self.update_detail='Версия '+version+' установлена. Для применения перезапустите Studio.'
+                    self.update_log='';self.notify('Обновление установлено · требуется перезапуск')
+                else:self.update_state='error';self.update_detail=err[:300];self.notify('Обновление не завершено')
+                self.render_update();return False
+            GLib.idle_add(done)
+        self.update_thread=threading.Thread(target=job,daemon=True);self.update_thread.start();return False
+    def restart_update(self):
+        if self.update_state!='installed' or self.shutting_down:return
+        if not os.access(update.LAUNCHER,os.X_OK):self.notify('Не найден системный запуск Studio. Закройте приложение и откройте его из меню.');return
+        self.restart_requested=True;self.request_exit()
+        if not self.shutting_down:self.restart_requested=False
     def diag(self):
         self.heading('Диагностика','Пассивная проверка USB-дескрипторов. Никаких команд устройству при поиске.')
         p=panel(self.body,'Подключение','USB   /   FAMILY B');self.diagline=put(p,label(getattr(self,'scan_note','Подключите клавиатуру кабелем и запустите проверку.'),'muted',True))
@@ -504,13 +597,14 @@ class App:
             self.last_query=now;self.query(now)
         if self.win.get_visible() and self.page==0:self.update_preview(now)
         if self.win.get_visible() and self.page==1 and now-self.last_palette>=.12:self.last_palette=now;self.paint_view(now);self.gate_rgb()
+        if self.win.get_visible() and self.page==6 and self.update_state in ('checking','stopping','installing'):self.update_progress.pulse()
         if self.rgb_busy():
             if not self.master:self.stop_rgb()
             else:self.rgb_payload=self.rgb_colors(now)
         return True
     def smoke(self):
         for i in range(len(PAGES)):self.goto(i)
-        self.goto(0);print('GTK: 6 pages loaded, no device I/O.');self.win.destroy();return False
+        self.goto(0);print('GTK: '+str(len(PAGES))+' pages loaded, no device I/O.');self.win.destroy();return False
     def pref_path(self):return editor.config().with_name('window.json')
     def load_window_pref(self):
         try:
@@ -537,6 +631,8 @@ class App:
         return False
     def before_close(self,*_):
         if self.shutting_down:return True
+        if self.update_state in ('stopping','installing'):
+            self.notify('Дождитесь завершения установки; закрытие временно недоступно.');return True
         if self.hide_on_close and self.tray and self.tray.ready:
             self.win.hide()
             return True
@@ -545,6 +641,8 @@ class App:
     def request_exit(self,force=False):
         if self.closed or self.shutting_down:return False
         self.restore()
+        if self.update_state in ('stopping','installing'):
+            self.goto(6);self.notify('Дождитесь завершения установки; полный выход временно недоступен.');return False
         if self.dirty and not force and not self.confirm('Закрыть без сохранения?', 'В редакторе есть изменения. Чтобы записать их на диск, нажмите «Отмена» и откройте «Профили».'):return False
         self.shutting_down=True;self.stop_rgb();self.master_switch.set_active(False)
         self.host.set_enabled(False,False,False,False)
@@ -571,7 +669,7 @@ class App:
 def main(argv=None):
     ap=argparse.ArgumentParser(description='AK820 Studio — local stock-firmware companion')
     ap.add_argument('--demo',action='store_true',help='Use original example metadata, without a media-player connection')
-    ap.add_argument('--smoke',action='store_true',help='Construct all six pages and quit')
+    ap.add_argument('--smoke',action='store_true',help='Construct all pages and quit')
     args=ap.parse_args(argv)
     flags=Gio.ApplicationFlags.NON_UNIQUE if args.demo or args.smoke else Gio.ApplicationFlags.FLAGS_NONE
     application=Gtk.Application(application_id='io.github.mrquster.AK820StockStudio',flags=flags)
@@ -583,4 +681,7 @@ def main(argv=None):
             for sig in (signal.SIGINT,signal.SIGTERM):
                 GLib.unix_signal_add(GLib.PRIORITY_DEFAULT,sig,lambda:g.studio.request_exit(force=True))
     application.connect('activate',activate)
-    return application.run(['ak820-stock-studio'])
+    result=application.run(['ak820-stock-studio'])
+    if getattr(getattr(application,'studio',None),'restart_requested',False):
+        os.execv(update.LAUNCHER,[update.LAUNCHER])
+    return result

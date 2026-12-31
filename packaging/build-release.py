@@ -5,8 +5,8 @@ bsdtar and zstd in another Linux distro, without system writes or root.
 from pathlib import Path
 import argparse, gzip, hashlib, os, shutil, subprocess, sys, tarfile, tempfile
 
-NAME='ak820-stock-studio'; VERSION='0.3.1-1'; ARCH='x86_64'
-DEPS=('python','python-gobject','gtk3','python-pillow','ttf-dejavu')
+NAME='ak820-stock-studio'; VERSION='0.3.2-1'; ARCH='x86_64'
+DEPS=('python','python-gobject','gtk3','python-pillow','ttf-dejavu','polkit')
 EPOCH=int(os.environ.get('SOURCE_DATE_EPOCH','1798675200'))
 root=Path(__file__).resolve().parents[1]
 def digest(p):
@@ -21,7 +21,7 @@ def srcfiles():
         for p in sorted((root/directory).rglob('*')):
             rel=p.relative_to(root)
             if (not p.is_symlink() and p.is_file() and not any(i.startswith('.') or i=='__pycache__' for i in rel.parts) and
-                (p.suffix.lower() in {'.py','.md','.txt','.svg','.desktop','.sh','.png','.service','.json','.gif','.lrc','.css','.toml','.conf','.rules','.tmpl','.jpg','.in'} or p.name.startswith('LICENSE'))):
+                (p.suffix.lower() in {'.py','.md','.txt','.svg','.desktop','.sh','.png','.service','.json','.gif','.lrc','.css','.toml','.conf','.rules','.tmpl','.jpg','.in','.policy'} or p.name.startswith('LICENSE'))):
                 if p.name not in {"igor-protocol.md","deddroid-protocol.md"}: yield p
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--binary-only',action='store_true');a=p.parse_args()
