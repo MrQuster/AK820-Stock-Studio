@@ -29,7 +29,7 @@ def capture(a,filename):
     Image.frombytes(mode,(px.get_width(),px.get_height()),px.get_pixels(),'raw',mode,px.get_rowstride(),1).save(p/filename)
 def test():
     a=app.App(SimpleNamespace(demo=False,smoke=False));pump();a.goto(6)
-    candidate=update.Release('0.3.3','Проверка стабильного выпуска.\n• Обновлён интерфейс.\n• Исправлены ошибки.',1234567)
+    candidate=update.Release('0.3.5','Проверка стабильного выпуска.\n• Обновлён интерфейс.\n• Исправлены ошибки.',1234567)
     begin=threading.Event();finish=threading.Event();stopped=threading.Event();releases=[]
     def install(v,cb):
         releases.append(v);assert stopped.is_set() and not a.master
@@ -37,7 +37,7 @@ def test():
     with patch.object(update,'request_metadata',return_value=candidate) as check,patch.object(update,'install_available',return_value=True),patch.object(update,'install',side_effect=install) as priv:
         a.goto(6);assert check.call_count==0 and priv.call_count==0
         a.check_btn.clicked();until(lambda:a.update_state=='available')
-        assert '0.3.3' in a.install_btn.get_label();capture(a,'09-update-available.png')
+        assert '0.3.5' in a.install_btn.get_label();capture(a,'09-update-available.png')
         a.master_switch.set_active(True);stop=a.rgb_stop=threading.Event()
         def rgb():
             assert stop.wait(3);time.sleep(.15);stopped.set()
@@ -51,7 +51,7 @@ def test():
         a.request_exit();pump();assert not a.closed and a.win.get_visible()
         capture(a,'10-update-installing.png')
         finish.set();until(lambda:a.update_state=='installed')
-        assert releases==['0.3.3'] and a.restart_btn.get_visible() and not a.install_btn.get_visible()
+        assert releases==['0.3.5'] and a.restart_btn.get_visible() and not a.install_btn.get_visible()
         capture(a,'11-update-installed.png')
         with patch.object(app.os,'access',return_value=True):a.restart_btn.clicked();until(lambda:a.closed)
         assert a.restart_requested

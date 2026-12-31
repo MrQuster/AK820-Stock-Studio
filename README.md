@@ -8,16 +8,19 @@ Native GTK3 companion for Arch Linux / Hyprland and wired AJAZZ AK820 Pro stock 
 
 ## Install on Arch Linux x86_64
 
-    sh -c 'set -eu; f=$(mktemp); cleanup() { rm -f -- "$f"; }; trap cleanup EXIT; curl --proto "=https" --proto-redir "=https" -fsSL https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.3/install-AK820.sh -o "$f"; printf "%s  %s\n" 70533788f8ac0f0d6f08d600d7407fe54b847d4acbbcce9d2b3e5fc51a4539c0 "$f" | sha256sum --check --strict; sh "$f"'
+    sh -c 'set -eu; d=$(mktemp -d); trap "rm -rf -- \"$d\"" EXIT; cd "$d"; curl -fsSL --proto "=https" --proto-redir "=https" "https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.4/install-AK820.sh" -o install-AK820.sh; curl -fsSL --proto "=https" --proto-redir "=https" "https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.4/SHA256SUMS" -o sums; grep -E "^[0-9a-f]{64}  install-AK820[.]sh$" sums > installer.sha256; test "$(wc -l < installer.sha256)" -eq 1; sha256sum -c --strict installer.sha256; sh ./install-AK820.sh'
 
 The script downloads the exact version and checks SHA-256 and package identity before asking pacman to install. You can inspect the downloaded script or compare its SHA-256 with the release notes first. Run as a normal user. Alternatively download the package, then:
 
-    sudo pacman -U ./ak820-stock-studio-0.3.3-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./ak820-stock-studio-0.3.4-1-x86_64.pkg.tar.zst
 
 Launch AK820 Studio from the application menu or run:
 
     ak820-stock-studio
     ak820-stock-studio --demo  # synthetic metadata, no device
+
+### If Arch cannot open its standard file or color chooser
+Studio first checks that the system can decode its bundled icon. On a restricted desktop it uses a local list of folders and files (or a path you paste) instead of requiring an icon/thumbnail service. Local imports never send a file to USB by themselves; preview it, then explicitly confirm the physical transfer separately. The fallback color input accepts `#RRGGBB` and changes nothing until a valid value is applied. The normal chooser is preserved on healthy desktops. You can test the fallback explicitly with `AK820_SAFE_PICKER=1 ak820-stock-studio`. No system sandbox is disabled.
 
 ## Updating the application
 

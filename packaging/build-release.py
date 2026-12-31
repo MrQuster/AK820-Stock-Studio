@@ -5,7 +5,7 @@ bsdtar and zstd in another Linux distro, without system writes or root.
 from pathlib import Path
 import argparse, gzip, hashlib, os, shutil, subprocess, sys, tarfile, tempfile
 
-NAME='ak820-stock-studio'; VERSION='0.3.3-1'; ARCH='x86_64'
+NAME='ak820-stock-studio'; VERSION='0.3.4-1'; ARCH='x86_64'
 DEPS=('python','python-gobject','gtk3','python-pillow','ttf-dejavu','polkit')
 EPOCH=int(os.environ.get('SOURCE_DATE_EPOCH','1798675200'))
 root=Path(__file__).resolve().parents[1]

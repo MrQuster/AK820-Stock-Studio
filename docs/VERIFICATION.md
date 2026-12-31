@@ -1,3 +1,7 @@
+# 0.3.4: choosing real files on Arch
+
+The imported pixels and the file chooser are tested independently: select a real local image/GIF, cancel without replacing an existing preview, and verify explicit acceptance before an overwrite. On deployments that cannot decode the Studio SVG probe, the application bypasses only its own native icon/thumbnail dialogs, not the system security policy. The hardware endpoint remains mocked; no USB or firmware writes in these tests.
+
 # 0.3.3 acceptance and boundaries
 
 On an isolated Arch x86_64 installation with signed runtime dependencies: package upgrade using the previous release helper, exact installed version and package file check, GTK tabs, MPRIS now playing over a real private session bus, tray close/restore/quit, update confirmation and restart; normal OS authentication UI is simulated. New manual media flow is exercised under GTK: user-confirmed destination and imported GIF, stop/await RGB, progress, disconnect/replug, cancel and no automatic writes. 137 unit tests plus five installed-package contract checks. No physical device, firmware write, native Wayland/Hyprland session or live framebuffer validation. See [protocol evidence](../evidence/MEDIA-1.14.md) and [mock transfer screenshot](../evidence/ui/13-gif-uploading.png).

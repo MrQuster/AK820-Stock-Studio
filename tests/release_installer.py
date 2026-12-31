@@ -18,14 +18,14 @@ done
 cp "$PKG" "$dest"
 if [ "$CASE" = tamper ]; then printf x >> "$dest"; fi''')
     stub('pacman','''[ "$1" = -Qp ]; [ "$2" = -- ]; [ -f "$3" ]; echo metadata >> "$TRACE"
-if [ "$CASE" = identity ]; then echo 'wrong 0'; else echo 'ak820-stock-studio 0.3.3-1'; fi''')
+if [ "$CASE" = identity ]; then echo 'wrong 0'; else echo 'ak820-stock-studio 0.3.4-1'; fi''')
     stub('sudo','''[ "$1" = pacman ]; [ "$2" = -U ]; [ "$3" = -- ]; [ -f "$4" ]; echo sudo >> "$TRACE"; [ "$CASE" != decline ]''')
     cases=[('ok',True,'x86_64','1000',0,'curl metadata sudo'),('tamper',True,'x86_64','1000',1,'curl'),('identity',True,'x86_64','1000',1,'curl metadata'),('network',True,'x86_64','1000',22,'curl'),('decline',True,'x86_64','1000',1,'curl metadata sudo'),('wrong-os',False,'x86_64','1000',1,''),('wrong-arch',True,'aarch64','1000',1,''),('root',True,'x86_64','0',1,'')]
     for case,linux,machine,uid,code,events in cases:
         if linux:arch.touch()
         else:arch.unlink(missing_ok=True)
         trace.write_text('')
-        env=dict(os.environ,PATH=str(b)+':/usr/bin:/bin',TMPDIR=str(tmp),TRACE=str(trace),PKG=str(pkg),URL='https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.3/'+pkg.name,CASE=case,MACHINE=machine,USERID=uid)
+        env=dict(os.environ,PATH=str(b)+':/usr/bin:/bin',TMPDIR=str(tmp),TRACE=str(trace),PKG=str(pkg),URL='https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.4/'+pkg.name,CASE=case,MACHINE=machine,USERID=uid)
         command=subprocess.run(['/bin/sh',trial],env=env,capture_output=True)
         assert command.returncode==code,(case,command)
         assert trace.read_text().splitlines()==events.split(),case

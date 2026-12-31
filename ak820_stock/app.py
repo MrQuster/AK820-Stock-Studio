@@ -10,6 +10,7 @@ from .layout import LAYOUT
 from .style import CSS
 from .glyphs import icon as studio_icon, switch_pixbuf
 from .tray import Tray
+from .local_picker import choose_file, native_dialogs_available, HexColor
 
 PAGES=('Дисплей','Подсветка','Назначения','Профили','Настройки','Диагностика','Обновления')
 ICONS=('video-display-symbolic','preferences-color-symbolic','input-keyboard-symbolic','folder-symbolic','preferences-system-symbolic','dialog-information-symbolic')
@@ -65,6 +66,7 @@ def sw(active,callback):
         value=w.get_active();image.set_from_pixbuf(switch_pixbuf(value));callback(value)
     s.connect('toggled',flip);return s
 def color_button(value,callback):
+    if not native_dialogs_available():return HexColor(value,callback)
     col=Gtk.ColorButton();r=Gdk.RGBA();r.parse(value);col.set_rgba(r)
     def changed(w):
         c=w.get_rgba();callback('#%02x%02x%02x'%tuple(round(x*255) for x in (c.red,c.green,c.blue)))
@@ -158,12 +160,7 @@ class App:
         (self.display,self.keyboard,self.actions,self.profiles_ui,self.settings,self.diag,self.updates)[i]();self.body.show_all()
     def heading(self,t,sub):self.page_title.set_text(t);self.page_sub.set_text(sub)
     def choose(self,title,pattern=None,save=False,name=''):
-        d=Gtk.FileChooserDialog(title=title,transient_for=self.win,action=Gtk.FileChooserAction.SAVE if save else Gtk.FileChooserAction.OPEN)
-        d.add_buttons('Отмена',Gtk.ResponseType.CANCEL,'Сохранить' if save else 'Открыть',Gtk.ResponseType.OK)
-        if pattern:
-            f=Gtk.FileFilter();f.set_name(pattern);f.add_pattern(pattern);d.add_filter(f)
-        if save:d.set_do_overwrite_confirmation(True);d.set_current_name(name)
-        result=d.get_filename() if d.run()==Gtk.ResponseType.OK else None;d.destroy();return result
+        return choose_file(self.win,title,pattern,save,name)
     def confirm(self,t,sub):
         d=Gtk.MessageDialog(transient_for=self.win,modal=True,message_type=Gtk.MessageType.QUESTION,buttons=Gtk.ButtonsType.NONE,text=t);d.format_secondary_text(sub)
         d.add_buttons('Отмена',Gtk.ResponseType.CANCEL,'Продолжить',Gtk.ResponseType.OK);ok=d.run()==Gtk.ResponseType.OK;d.destroy();return ok
@@ -208,7 +205,7 @@ class App:
             except Exception as e:self.notify(str(e))
     def open_img(self):
         if self.media_busy() or self.update_state in ('stopping','installing','installed'):return
-        path=self.choose('Открыть GIF или изображение')
+        path=self.choose('Открыть GIF или изображение',('*.gif','*.png','*.jpg','*.jpeg','*.webp','*.bmp'))
         if path:
             try:self.frames,self.delays=media.load_gif(path);self.gifname=Path(path).name;self.gif_state='idle';self.gif_count=(0,0);self.gif_message='Готово к ручной отправке. Предыдущий GIF будет заменён.';self.set_mode('gif');self.notify(f'Загружено кадров: {len(self.frames)}')
             except Exception as e:self.notify(str(e))

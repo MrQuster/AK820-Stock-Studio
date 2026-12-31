@@ -2,11 +2,11 @@
 # Local installer: keep this script next to the matching package. Fetches nothing itself.
 set -eu
 base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-pkg="$base/ak820-stock-studio-0.3.3-1-x86_64.pkg.tar.zst"
+pkg="$base/ak820-stock-studio-0.3.4-1-x86_64.pkg.tar.zst"
 [ -r /etc/arch-release ] && [ "$(uname -m)" = x86_64 ] || { echo 'Нужна Arch Linux x86_64.' >&2; exit 1; }
 [ -f "$pkg" ] || { echo "Рядом со скриптом нет пакета: $pkg" >&2; exit 1; }
 actual=$(sha256sum -- "$pkg")
 [ "${actual%% *}" = '@SHA@' ] || { echo 'Контрольная сумма не совпала. Ничего не установлено.' >&2; exit 1; }
-[ "$(pacman -Qp -- "$pkg")" = 'ak820-stock-studio 0.3.3-1' ] || { echo 'Неожиданный пакет.' >&2; exit 1; }
+[ "$(pacman -Qp -- "$pkg")" = 'ak820-stock-studio 0.3.4-1' ] || { echo 'Неожиданный пакет.' >&2; exit 1; }
 if [ "$(id -u)" = 0 ]; then exec pacman -U -- "$pkg"; fi
 exec sudo pacman -U -- "$pkg"
