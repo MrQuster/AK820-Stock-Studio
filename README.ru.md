@@ -10,7 +10,7 @@
 
 Одна команда для Arch Linux x86_64:
 
-    sh -c 'set -eu; d=$(mktemp -d); trap "rm -rf -- \"$d\"" EXIT; cd "$d"; curl -fsSL --proto "=https" --proto-redir "=https" "https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.4/install-AK820.sh" -o install-AK820.sh; curl -fsSL --proto "=https" --proto-redir "=https" "https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.4/SHA256SUMS" -o sums; grep -E "^[0-9a-f]{64}  install-AK820[.]sh$" sums > installer.sha256; test "$(wc -l < installer.sha256)" -eq 1; sha256sum -c --strict installer.sha256; sh ./install-AK820.sh'
+    sh -c 'set -eu; f=$(mktemp); cleanup() { rm -f -- "$f"; }; trap cleanup EXIT; curl --proto "=https" --proto-redir "=https" -fsSL https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.4/install-AK820.sh -o "$f"; printf "%s  %s\n" 5aabfe0506368124d32bf55136b2ee0d42f5d484f50e64fc931ae70d1fa613c6 "$f" | sha256sum --check --strict; sh "$f"'
 
 Установщик скачивает закреплённую версию, проверяет SHA-256 и метаданные; обычный pacman запросит подтверждение. Скачанный скрипт можно проверить по SHA-256 релиза. Для ручного способа:
 
