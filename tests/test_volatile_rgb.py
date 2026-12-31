@@ -39,9 +39,14 @@ class LiveRGB(unittest.TestCase):
             self.assertEqual(b"".join(d[1:] for d in fake.data[1:-1]),stock.live_frame({"q":"12abff"}))
             self.assertEqual(fake.data[-1][1:],stock.command(2))
     def test_ack_refusal_pending_short(self):
-        for fake in (FakeIoctl(status=2),FakeIoctl(status=0),FakeIoctl(n=8),FakeIoctl(send_len=48)):
+        for fake in (FakeIoctl(status=2),FakeIoctl(n=8),FakeIoctl(send_len=48)):
             with self.assertRaises(stock.ProtocolError): self._draw(fake)
             self.assertLessEqual(fake.reads,8); self.assertLessEqual(len(fake.data),10)
+    def test_exact_echo_is_unconfirmed_visual_test_required(self):
+        for n in (64,65):
+            fake=FakeIoctl(n=n,status=0); self._draw(fake)
+            self.assertEqual(len(fake.data),10)
+            self.assertEqual(fake.reads,1)
     def test_midframe_stop_prevents_next_report(self):
         fake=FakeIoctl()
         def stop():

@@ -8,13 +8,11 @@ Native GTK3 companion for Arch Linux / Hyprland and wired AJAZZ AK820 Pro stock 
 
 ## Install on Arch Linux x86_64
 
-```sh
-sh -c 'set -eu; f=$(mktemp); cleanup() { rm -f -- "$f"; }; trap cleanup EXIT; curl --proto "=https" --proto-redir "=https" -fsSL https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.2/install-AK820.sh -o "$f"; printf "%s  %s\n" 1e10a99ffd1b11c8e665a3a4df97533b9ed2179727e93f5ce9ef75282a3ed5c6 "$f" | sha256sum --check --strict; sh "$f"'
-```
+    sh -c 'set -eu; d=$(mktemp -d); trap "rm -rf -- \"$d\"" EXIT; cd "$d"; curl -fsSL --proto "=https" --proto-redir "=https" "https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.3/install-AK820.sh" -o install-AK820.sh; curl -fsSL --proto "=https" --proto-redir "=https" "https://github.com/MrQuster/AK820-Stock-Studio/releases/download/v0.3.3/SHA256SUMS" -o sums; grep -E "^[0-9a-f]{64}  install-AK820[.]sh$" sums > installer.sha256; test "$(wc -l < installer.sha256)" -eq 1; sha256sum -c --strict installer.sha256; sh ./install-AK820.sh'
 
 The script downloads the exact version and checks SHA-256 and package identity before asking pacman to install. You can inspect the downloaded script or compare its SHA-256 with the release notes first. Run as a normal user. Alternatively download the package, then:
 
-    sudo pacman -U ./ak820-stock-studio-0.3.2-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./ak820-stock-studio-0.3.3-1-x86_64.pkg.tar.zst
 
 Launch AK820 Studio from the application menu or run:
 
@@ -27,7 +25,7 @@ Open Updates in AK820 Studio, check the latest stable release, then click Instal
 
 ## Features
 
-- Display: smooth 128×128 **local** preview, MPRIS metadata/progress and local artwork, manually selected LRC lyrics, telemetry, photo/GIF import and export. Physical TFT streaming has not been established, so no automatic screen uploads.
+- Display: smooth 128×128 **local** preview, MPRIS metadata/progress and local artwork, manually selected LRC lyrics, telemetry, photo/GIF import and export. The dedicated manual Send action writes a selected image or GIF once to the keyboard’s stored animation slot after device identification and explicit final confirmation, only on the exact supported wired model. It overwrites the previous slot. Music/lyrics/CPU/GPU previews do not stream to the keyboard or write in the background. See [manual upload and limitations](evidence/MEDIA-1.14.md).
 - Lighting: theme colors from Matugen/Pywal, Hyprland window profiles, per-key drafts, animated color and audio-level previews. An optional experimental temporary RGB stream for the matching wired 1.14 revision requires passive identification and two explicit confirmations. It never saves settings to flash.
 - Local profiles, Fn/key assignment drafts, knob plan and macro editor: no physical remapping or host input automation.
 - Tray: closing the window hides it while the enabled sources run if tray support is available and enabled. Click its icon or launch the same app to restore. Exit stops the app and workers; master off stops synchronization and RGB without exiting. Without a tray, close exits instead. No automatic startup.

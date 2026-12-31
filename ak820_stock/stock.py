@@ -11,7 +11,7 @@ import hashlib, re, threading
 from itertools import islice
 from typing import Iterable
 
-VERSION="0.3.2"
+VERSION="0.3.3"
 VID="0c45"; PID="8009"; BCD="0114"
 ROWS=[
 ("esc",1),("f1",2),("f2",3),("f3",4),("f4",5),("f5",6),("f6",7),("f7",8),("f8",9),("f9",10),("f10",11),("f11",12),("f12",13),("delete",119),
@@ -176,10 +176,10 @@ def diagnose(root=Path("/sys/bus/usb/devices")):
                       for e in matches]}
 
 def capabilities():
-    return {"version":VERSION, "physical_writes":False, "physical_reads":"passive-sysfs-only",
+    return {"version":VERSION, "physical_writes":False, "physical_writes_by_default":False, "physical_reads":"passive-sysfs-only",
             "usb_rgb":"documented transient frames; offline simulation and separate opt-in test",
-            "optional_device_write":"volatile RGB only after explicit USB test", "clock":"simulated",
-            "tft":"offline-128x128-export; no live transport", "keymaps":"local draft",
+            "optional_device_write":"explicit volatile RGB test/session or manual imported LCD GIF replacement", "clock":"simulated",
+            "tft":"offline-128x128-export; explicit one-time 1.14 photo/GIF slot upload; no live transport", "keymaps":"local draft",
             "macros":"local only", "knob":"not verified", "firmware":"not available",
             "wireless":"not configured", "power":"not measured"}
 

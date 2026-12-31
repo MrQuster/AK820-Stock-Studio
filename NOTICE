@@ -1,6 +1,6 @@
 AK820 Stock Studio, GPL-2.0-or-later.
 Derived from AK820 Studio 0.2.0 (GPL-2.0-or-later), including visual
-language, icon and passive descriptor handling. The LICENSE is included.
+language and passive descriptor handling. The LICENSE is included.
 Combined application remains under GPL-2.0-or-later. Upstream MIT notices
 are retained in evidence/igor-LICENSE.txt and evidence/deddroid-MIT.txt.
 Protocol references:
@@ -10,3 +10,5 @@ See evidence/STOCK-EVIDENCE.md for additional pinned source links.
 No vendor program, private capture, firmware image, or private device
 fingerprint is distributed. Runtime diagnostic hashes are generated locally.
 Not an official product from AJAZZ.
+
+New launcher artwork is original to this release under the project license. Independent manual media implementation; pinned protocol evidence: evidence/MEDIA-1.14.md.

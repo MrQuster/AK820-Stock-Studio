@@ -19,7 +19,7 @@ entry selection {background:#83543e;color:white;} button:hover {background:#353b
 button:focus,entry:focus,switch:focus {outline:2px solid #ffbd9f;outline-offset:-2px;} button:disabled {background:#24272d;color:#8b929d;border-color:#393d45;}
 button.nav {background:transparent;border:1px solid transparent;padding:10px 9px;} button.nav label,button.nav image {color:#c1c6ce;font-weight:600;}
 button.nav:hover {background:#252a33;} button.nav.sel {background:#382a26;border-color:#584035;} button.nav.sel label,button.nav.sel image {color:#ffb694;}
-button.cta {color:#211711;background:#ffa581;border-color:#ffa581;font-weight:700;} button.cta label {color:#211711;font-weight:700;} button.cta:hover {background:#ffbd9f;}
+button.cta {color:#211711;background:#ffa581;border-color:#ffa581;font-weight:700;} button.cta label {color:#211711;font-weight:700;} button.cta:hover {background:#ffbd9f;} button.cta:disabled {background:#30343b;border-color:#444953;} button.cta:disabled label {color:#a5acb6;} progressbar text {color:#cfd6de;font-weight:600;}
 button.chip {padding:4px 10px;min-height:18px;} button.chip.sel {background:#45312a;border-color:#ae735c;} button.chip.sel label {color:#ffd0b6;}
 switch {background:#343943;border:1px solid #555b64;border-radius:12px;min-width:36px;min-height:19px;} switch:checked{background:#b56848;border-color:#cd8666;} switch slider {background:#ecebe8;border:none;border-radius:10px;min-width:17px;min-height:17px;margin:1px;}
 button.studio-toggle,button.studio-toggle:hover,button.studio-toggle:checked {min-height:20px;min-width:40px;padding:0;border:0;background:transparent;box-shadow:none;}

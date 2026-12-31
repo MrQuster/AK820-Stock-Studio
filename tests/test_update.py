@@ -39,3 +39,4 @@ class Updates(unittest.TestCase):
         with patch.object(update,'install_available',return_value=True),patch.object(update.subprocess,'Popen',return_value=child):
             with self.assertRaisesRegex(ValueError,'авторизация'):update.install('0.3.3',lambda _:None)
 if __name__=='__main__':unittest.main()
+

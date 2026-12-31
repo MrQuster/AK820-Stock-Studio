@@ -24,6 +24,9 @@ def install(src, root):
     put(src/'packaging/update.policy',usr/'share/polkit-1/actions/io.github.mrquster.AK820StockStudio.update.policy')
     put(src/'packaging/ak820-stock-studio.desktop', usr/'share/applications/ak820-stock-studio.desktop')
     put(src/'packaging/icon.svg', usr/'share/icons/hicolor/scalable/apps/ak820-stock-studio.svg')
+    for scale in (16,24,32,48,64,128,256):
+        put(src/'packaging/icons'/f'{scale}.png', usr/f'share/icons/hicolor/{scale}x{scale}/apps/ak820-stock-studio.png')
+    put(src/'packaging/icons/ak820-stock-studio-symbolic.svg',usr/'share/icons/hicolor/scalable/apps/ak820-stock-studio-symbolic.svg')
     for name in ('LICENSE','NOTICE','evidence/igor-LICENSE.txt','evidence/deddroid-MIT.txt'):
         put(src/name, usr/'share/licenses/ak820-stock-studio'/Path(name).name)
     for name in ('README.md','README.ru.md','docs/CAPABILITIES.md','docs/UPDATER.md','docs/COMPATIBILITY.md'):
@@ -34,6 +37,7 @@ def install(src, root):
         put(src/'docs/THEME.ru.md', usr/'share/doc/ak820-stock-studio/docs/THEME.ru.md')
     for p in sorted((src/'packaging/optional').glob('*.rules')):
         put(p, usr/'share/doc/ak820-stock-studio/optional'/p.name)
+    put(src/'evidence/MEDIA-1.14.md', usr/'share/doc/ak820-stock-studio/evidence/MEDIA-1.14.md')
     p=src/'evidence/STOCK-EVIDENCE.md'
     put(p, usr/'share/doc/ak820-stock-studio/evidence'/p.name)
 

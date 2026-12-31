@@ -85,19 +85,19 @@ def _clocked_frame(fd, colors, keep_going):
         buf=bytearray(b"\x00"+payload)
         if fcntl.ioctl(fd,_ioc(3,6,65),buf,True)!=65:
             raise stock.ProtocolError("Неполная передача, повтор отключён")
-    # Some implementations discard this acknowledgement. We fail closed rather
-    # than continue a session if the firmware did not confirm transaction end.
-    # Two kernel presentations exist: unnumbered payload or zero report prefix.
-    for _ in range(8):
-        time.sleep(.012); keep_going()
-        reply=bytearray(65)
-        n=fcntl.ioctl(fd,_ioc(3,7,65),reply,True)
-        if n not in (64,65): raise stock.ProtocolError("Неполный ответ AK820")
-        b=reply[1:] if n==65 and reply[0]==0 else reply[:n]
-        if b[:2]!=b"\x04\x02" or b[3]==0: continue
-        if b[3]!=1: raise stock.ProtocolError("Клавиатура отклонила тест RGB")
-        return
-    raise stock.ProtocolError("Нет подтверждения RGB, новые кадры заблокированы")
+    # The upstream live path reads once to advance the state machine, and
+    # does not interpret the returned status. A complete exact echo of the
+    # final command is therefore unconfirmed rather than rejection; the
+    # user still must visually verify turquoise before any recurring frames.
+    time.sleep(.012); keep_going()
+    reply=bytearray(65)
+    n=fcntl.ioctl(fd,_ioc(3,7,65),reply,True)
+    if n==64: b=bytes(reply[:64])
+    elif n==65 and reply[0]==0:b=bytes(reply[1:])
+    else: raise stock.ProtocolError("Неполный ответ AK820")
+    if b==stock.command(0x02):return
+    if b[:3]==b"\x04\x02\x00" and b[3]==1:return
+    raise stock.ProtocolError("Клавиатура отклонила или не подтвердила тест RGB")
 
 def _one(fingerprint, colors, expected_instance, parent):
     if not sys.platform.startswith("linux") or platform.machine().lower() not in ("x86_64","amd64"):

@@ -87,3 +87,4 @@ def test():
     w.drop()
     print('SNI registration+pixmaps, DBusMenu, actual GTK close/restore/re-hide, watcher/host loss, opt-out, tray Exit + worker cancellation/wait: PASS')
 if __name__=='__main__':test()
+

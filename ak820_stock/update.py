@@ -84,3 +84,4 @@ def install(version,progress):
     if result==0:return
     if result in (126,127):raise ValueError('Системная авторизация отменена или недоступна. Обновление не завершено.')
     raise ValueError('Установка не завершена (код '+str(result)+'). Проверьте сообщение выше и повторите позже.')
+

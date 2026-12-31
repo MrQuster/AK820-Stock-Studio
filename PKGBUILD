@@ -1,6 +1,6 @@
 # Build from the extracted source bundle, next to ak820_stock/ and packaging/.
 pkgname=ak820-stock-studio
-pkgver=0.3.2
+pkgver=0.3.3
 pkgrel=1
 pkgdesc='Native AK820 Pro stock companion: local music display, profiles and passive diagnostics'
 url='https://github.com/MrQuster/AK820-Stock-Studio'

@@ -27,7 +27,7 @@ class InstalledContract(unittest.TestCase):
         self.assertIn('\nExec=ak820-stock-studio\n',desktop)
         info=json.loads(subprocess.check_output(['ak820-stockctl','info'],text=True))
         self.assertFalse(info['physical_writes'])
-        self.assertIn('RGB',info['optional_device_write'])
+        self.assertIn('RGB',info['optional_device_write']);self.assertIn('GIF',info['optional_device_write'])
         self.assertIn('no live transport',info['tft'])
 
     def test_reproducible_mock_no_inputs(self):

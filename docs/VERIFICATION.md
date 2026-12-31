@@ -1,3 +1,9 @@
+# 0.3.3 acceptance and boundaries
+
+On an isolated Arch x86_64 installation with signed runtime dependencies: package upgrade using the previous release helper, exact installed version and package file check, GTK tabs, MPRIS now playing over a real private session bus, tray close/restore/quit, update confirmation and restart; normal OS authentication UI is simulated. New manual media flow is exercised under GTK: user-confirmed destination and imported GIF, stop/await RGB, progress, disconnect/replug, cancel and no automatic writes. 137 unit tests plus five installed-package contract checks. No physical device, firmware write, native Wayland/Hyprland session or live framebuffer validation. See [protocol evidence](../evidence/MEDIA-1.14.md) and [mock transfer screenshot](../evidence/ui/13-gif-uploading.png).
+
+---
+
 # Release QA · AK820 Stock Studio 0.3.2-1
 
 **Test environment.** Isolated official Arch Linux x86_64 bootstrap dated 2026-12-01, archive verified against Arch’s published SHA-256. Dependencies installed by pacman from official Arch repositories. Pacman 7.1.0/libalpm 16, Python 3.14.10, GTK 3.24.52, Pillow 13.0, system-provided virtual X11 display. No keyboard, receiver, audio monitor, physical GPIO or firmware update tool was made available. No tests made real USB writes.

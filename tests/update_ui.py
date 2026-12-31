@@ -63,3 +63,4 @@ def test():
     b.request_exit();until(lambda:b.closed)
     print('Update GTK: explicit check, confirm active session, await RGB stop, no enable/exit during install, progress, success/restart, auth cancel/retry: PASS')
 if __name__=='__main__':test()
+

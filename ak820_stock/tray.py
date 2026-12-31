@@ -1,5 +1,6 @@
 """Native SNI + dbusmenu, only on the current session bus; no XEmbed or autostart."""
 from functools import lru_cache
+from pathlib import Path
 from gi.repository import Gio,GLib
 from PIL import Image,ImageDraw
 V=GLib.Variant
@@ -9,17 +10,17 @@ MENU='com.canonical.dbusmenu'; MENU_PATH='/MenuBar'; PROPS='org.freedesktop.DBus
 
 def xml(iface,props,methods):
     return '<node><interface name="'+iface+'">'+''.join('<property name="'+k+'" type="'+v+'" access="read"/>' for k,v in props.items())+''.join('<method name="'+name+'">'+''.join('<arg type="'+typ+'" direction="'+direction+'"/>' for direction,types in (('in',inputs),('out',outputs)) for typ in types)+'</method>' for name,(inputs,outputs) in methods.items())+'</interface></node>'
-STRINGS=dict(Category='Hardware',Id='ak820-stock-studio',Title='AK820 Studio',Status='Active',IconName='',IconThemePath='',OverlayIconName='',AttentionIconName='',AttentionMovieName='')
+STRINGS=dict(Category='Hardware',Id='ak820-stock-studio',Title='AK820 Studio',Status='Active',IconName='ak820-stock-studio',IconThemePath='',OverlayIconName='',AttentionIconName='',AttentionMovieName='')
 ITEM_XML=xml(ITEM,{**dict.fromkeys(STRINGS,'s'),'WindowId':'u','ItemIsMenu':'b','Menu':'o','IconPixmap':'a(iiay)','AttentionIconPixmap':'a(iiay)','OverlayIconPixmap':'a(iiay)','ToolTip':'(sa(iiay)ss)'},{'Activate':(['i','i'],[]),'SecondaryActivate':(['i','i'],[]),'ContextMenu':(['i','i'],[]),'Scroll':(['i','s'],[])})
 MENU_XML=xml(MENU,{'Version':'u','TextDirection':'s','Status':'s','IconThemePath':'as'},{'GetLayout':(['i','i','as'],['u','(ia{sv}av)']),'GetGroupProperties':(['ai','as'],['a(ia{sv})']),'GetProperty':(['i','s'],['v']),'Event':(['i','s','v','u'],[]),'EventGroup':(['a(isvu)'],['ai']),'AboutToShow':(['i'],['b']),'AboutToShowGroup':(['ai'],['ai','ai'])})
 @lru_cache(maxsize=1)
 def pixmaps():
-    base=Image.new('RGBA',(128,128));d=ImageDraw.Draw(base)
-    d.rounded_rectangle((4,4,123,123),radius=25,fill='#ff9d79')
-    d.rounded_rectangle((23,35,105,88),radius=10,outline='#2a1d18',width=6)
-    for y in (49,63):
-        for x in (35,51,67,83,95):d.rounded_rectangle((x,y,x+6,y+5),radius=2,fill='#2a1d18')
-    d.rounded_rectangle((44,76,86,80),radius=2,fill='#2a1d18')
+    candidates=(Path('/usr/share/icons/hicolor/128x128/apps/ak820-stock-studio.png'), Path(__file__).resolve().parents[1]/'packaging/icons/128.png')
+    for path in candidates:
+        if path.is_file():
+            with Image.open(path) as source:base=source.convert('RGBA')
+            break
+    else:return []
     out=[]
     for n in (16,22,32,48):
         r,g,b,a=base.resize((n,n),Image.Resampling.LANCZOS).split()
@@ -130,3 +131,4 @@ class Tray:
             for n in self.ids:
                 if n:self.conn.unregister_object(n)
         self.ids.clear();self.subs.clear();self.watch=0
+
